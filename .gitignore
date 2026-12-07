@@ -44,3 +44,11 @@ frontend/out/
 
 # Misc
 .gemini/
+
+# Local verification artifacts
+.playwright-mcp/
+frontend/tsconfig.tsbuildinfo
+data/test_*.db
+
+# Design export archive (unzipped copy is tracked)
+stitch_o_negative_emergency_blood_network.zip

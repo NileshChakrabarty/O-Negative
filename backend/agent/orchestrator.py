@@ -12,10 +12,16 @@ A clinical agent system that:
 """
 
 import json
+import sys
+from pathlib import Path
 from typing import TypedDict, Any, List, Dict, Optional
 from enum import Enum
 
-from backend.config import GEMINI_API_KEY, GEMINI_MODEL
+_project_root = Path(__file__).resolve().parent.parent.parent
+if str(_project_root) not in sys.path:
+    sys.path.insert(0, str(_project_root))
+
+from backend.config import GEMINI_API_KEY, GEMINI_MODEL, GEMINI_TIMEOUT_SECONDS
 
 # Data Layer
 try:
@@ -49,7 +55,13 @@ gemini_client = None
 if GEMINI_API_KEY:
     try:
         from google import genai
-        gemini_client = genai.Client(api_key=GEMINI_API_KEY)
+        from google.genai import types as genai_types
+        # Hard timeout: a stalled model must never leave a family waiting. On timeout the
+        # deterministic, guideline-cited fallback answers instead.
+        gemini_client = genai.Client(
+            api_key=GEMINI_API_KEY,
+            http_options=genai_types.HttpOptions(timeout=int(GEMINI_TIMEOUT_SECONDS * 1000)),
+        )
         print(f"✓ Google Gemini client initialized ({GEMINI_MODEL})")
     except Exception as e:
         print(f"⚠️ Could not initialize Gemini client: {e}")
@@ -62,6 +74,10 @@ if GEMINI_API_KEY:
 class AgentState(TypedDict):
     """State passed through agent reasoning pipeline."""
     query: str
+    default_location: Optional[str]
+    default_blood_group: Optional[str]
+    sources: List[Dict[str, Any]]
+    engine: str
     parsed_request: Dict[str, Any]
     eligible_donors: List[Dict[str, Any]]
     eligible_banks: List[Dict[str, Any]]
@@ -109,10 +125,14 @@ def parse_request(state: AgentState) -> AgentState:
             break
             
     # Extract location
-    locations = ["sonipat", "delhi", "panipat", "haryana", "punjab", "noida", "gurgaon"]
+    locations = [
+        "sonipat", "panipat", "delhi", "new delhi", "gurgaon", "gurugram",
+        "noida", "faridabad", "ghaziabad", "haryana", "punjab", "chandigarh",
+        "mumbai", "bengaluru", "bangalore", "kolkata", "chennai", "hyderabad", "pune"
+    ]
     for loc in locations:
         if loc in query:
-            location = loc.capitalize()
+            location = loc.title()
             reasoning.append(f"Extracted location: {location}")
             break
             
@@ -132,6 +152,14 @@ def parse_request(state: AgentState) -> AgentState:
     elif "alcohol" in query:
         context = "alcohol"
         reasoning.append("Context: alcohol consumption (24 hr deferral)")
+
+    # Fall back to what the person picked in the UI before the historical defaults.
+    if not blood_group and state.get("default_blood_group"):
+        blood_group = state["default_blood_group"]
+        reasoning.append(f"Blood group from request form: {blood_group}")
+    if not location and state.get("default_location"):
+        location = state["default_location"]
+        reasoning.append(f"Location from request form: {location}")
 
     state["parsed_request"] = {
         "request_type": request_type.value,
@@ -164,11 +192,23 @@ def retrieve_eligibility_rules(state: AgentState) -> AgentState:
     retrieved = rag_engine.retrieve(rag_query, k=3)
     reasoning.append(f"Retrieved {len(retrieved)} relevant clinical rules from ChromaDB vector index")
     
+    state["sources"] = [
+        {
+            "rule_id": r.get("rule_id") or r.get("id"),
+            "text": r.get("text", ""),
+            "source": r.get("source", ""),
+            "category": r.get("category", ""),
+            "relevance": round(float(r.get("relevance_score", 0) or 0), 2),
+        }
+        for r in retrieved
+    ]
+
     if retrieved:
         formatted_rules = []
         for r in retrieved:
             formatted_rules.append(f"• [{r['source']}] {r['text']} (Relevance: {r.get('relevance_score', 0):.2f})")
-            reasoning.append(f"Matched rule: {r.get('id', 'rule')} from {r.get('source', 'NBTC')}")
+            rule_id_str = r.get('rule_id') or r.get('id') or 'clinical_rule'
+            reasoning.append(f"Matched rule: {rule_id_str} from {r.get('source', 'NBTC')}")
         eligibility_context = "\n".join(formatted_rules)
     
     state["eligibility_context"] = eligibility_context
@@ -186,9 +226,15 @@ def query_live_data(state: AgentState) -> AgentState:
     # Live blood banks
     banks_resp = list_nearby_banks(location, radius_km=25)
     banks = banks_resp.get("banks", [])
-    reasoning.append(f"Queried data.gov.in directory: found {len(banks)} blood banks within 25km of {location}")
+    if banks_resp.get("supported") is False:
+        reasoning.append(f"{location} is outside the area this prototype can locate; no blood banks listed")
+    else:
+        source = banks_resp.get("source") or "directory"
+        source_label = "data.gov.in directory" if source == "data.gov.in" else "built-in directory (data.gov.in unavailable)"
+        reasoning.append(f"Queried {source_label}: found {len(banks)} blood banks within 25 km of {location}")
     for b in banks[:2]:
-        reasoning.append(f"  → {b['bank_name']} ({b['distance_km']:.1f} km away, Contact: {b['contact']})")
+        dist = f"{b['distance_km']:.1f} km" if b.get("distance_km") is not None else "distance unknown"
+        reasoning.append(f"  → {b['bank_name']} ({dist}, Contact: {b['contact']})")
         
     # Live donor availability
     donors_resp = check_donor_availability(blood_group, location, radius_km=25)
@@ -253,17 +299,19 @@ Context & Live System State:
 - Clinical Eligibility Rules from NBTC/NACO:
 {eligibility_context if eligibility_context else "No specific restriction flagged."}
 
-- Nearby Verified Blood Banks (Live Data):
-{json.dumps([{ 'name': b['bank_name'], 'distance_km': b['distance_km'], 'contact': b['contact'], 'address': b['address'] } for b in banks[:3]], indent=2)}
+- Nearby Blood Banks (from a public directory; listings may be out of date, stock is unknown):
+{json.dumps([{ 'name': b['bank_name'], 'distance_km': b.get('distance_km'), 'contact': b['contact'], 'address': b['address'] } for b in banks[:3]], indent=2)}
 
-- Live Ranked Donors (Memory Reliability):
+- Available Donors Ranked by Past Reply Rate (test records in this prototype):
 {json.dumps([{ 'donor_id': d['donor_id'], 'blood_group': d['blood_group'], 'reliability': f"{d.get('reliability_rate', 0.5)*100:.0f}%" } for d in donors[:3]], indent=2)}
 
 Instructions:
 1. Address the user's situation directly, empathetically, and authoritatively.
-2. If this is an eligibility question (e.g. antibiotics, donation interval, fever), state clearly whether they or their relative can donate, cite the exact waiting period (e.g., wait 48-72 hours after completing antibiotics; wait 12 weeks/3 months between whole blood donations) referencing NBTC/NACO guidelines.
-3. If this is an urgent blood request, list the top verified donors and nearby blood banks with contact details and distances.
-4. Keep the response concise, clear, and formatted nicely in markdown.
+2. If this is an eligibility question (e.g. antibiotics, donation interval, fever, tattoo, piercing, pregnancy), state clearly whether the donor can donate or is deferred, citing the exact waiting period (e.g., wait 48-72 hours after completing antibiotics; wait 12 weeks/3 months between whole blood donations) referencing NBTC/NACO guidelines. Do NOT list blood banks or individual donors unless the user explicitly requested blood or asked where to donate.
+3. If this is an urgent blood request, the app already shows the bank list (with call buttons) and the ranked donor list next to your answer. Do not repeat phone numbers, addresses or donor IDs; instead give short, practical next steps (what to ask the blood bank, replacement donors, paperwork from the doctor). Never call a bank or donor "verified".
+4. Start with one short bold sentence that gives the direct answer, in plain language a worried family member understands.
+5. Never claim to know live blood stock; tell people to call a bank to confirm units.
+6. Keep the response concise, clear, and formatted nicely in markdown.
 """
             response = gemini_client.models.generate_content(
                 model=GEMINI_MODEL,
@@ -271,6 +319,7 @@ Instructions:
             )
             recommendation = response.text.strip()
             reasoning.append(f"Synthesized clinical response via {GEMINI_MODEL}")
+            state["engine"] = "gemini"
             confidence = 0.95
         except Exception as e:
             reasoning.append(f"Gemini generation fallback triggered ({e})")
@@ -279,14 +328,16 @@ Instructions:
     # Deterministic fallback if Gemini was unavailable or failed
     if not recommendation:
         if request_type == "donor_eligibility":
-            recommendation = f"""### Blood Donation Eligibility Guidance (NBTC / NACO Guidelines)
+            sources = state.get("sources") or []
+            if sources:
+                rule_lines = "\n".join(f"- {r['text']} *({r['source']})*" for r in sources)
+            else:
+                rule_lines = "- Donors must generally be 18–65 years old, weigh at least 50 kg and be in good general health. *(NBTC Guidelines)*"
+            recommendation = f"""**These are the guideline rules that best match your question. The blood bank's doctor makes the final decision at screening.**
 
-{eligibility_context if eligibility_context else "Donors must generally be 18-65 years old, weigh at least 45kg, and be in good general health."}
+{rule_lines}
 
-**Key Clinical Notes:**
-• **Antibiotics:** Wait **48 to 72 hours** after completing your antibiotic course and ensuring you are symptom-free before donating blood.
-• **Donation Interval:** Male and female whole blood donors must wait at least **12 weeks (3 months)** between whole blood donations.
-• Always inform the medical officer at the blood bank about recent medications.
+Tell the medical officer about any recent medicines, illness, tattoos or donations before you donate.
 """
             reasoning.append("Generated rule-based eligibility guidance")
             confidence = 0.85
@@ -298,19 +349,20 @@ Instructions:
                     rate = d.get("reliability_rate", 0.5) * 100
                     donor_list_str += f"{i}. **{d['donor_id']}** ({d['blood_group']}) — {rate:.0f}% past response rate\n"
             else:
-                donor_list_str = "No verified individual donors currently registered for this blood group in the immediate area.\n"
+                donor_list_str = "No individual donors currently registered for this blood group in the immediate area.\n"
 
             bank_list_str = ""
             if banks:
                 bank_list_str = f"#### Nearby Blood Banks in {location}:\n"
                 for i, b in enumerate(banks[:3], 1):
-                    bank_list_str += f"{i}. **{b['bank_name']}** — {b['distance_km']:.1f} km away | 📞 {b['contact']}\n"
+                    dist = f"{b['distance_km']:.1f} km away" if b.get("distance_km") is not None else "distance unknown"
+                    bank_list_str += f"{i}. **{b['bank_name']}** — {dist} | 📞 {b['contact']}\n"
 
-            recommendation = f"""### Urgent Blood Request Coordination: {blood_group} in {location}
+            recommendation = f"""**Call the nearest blood bank now to check {blood_group} stock; we can't see live unit counts.**
 
 {donor_list_str}
 {bank_list_str}
-*To alert these donors immediately, use the notification hub.*
+A coordinator can alert the donors above from this page.
 """
             reasoning.append("Generated rule-based urgent coordination guidance")
             confidence = 0.90
@@ -345,7 +397,8 @@ Instructions:
 # Main Orchestrator Runner
 # ============================================================================
 
-def run_agent(query: str) -> Dict[str, Any]:
+def run_agent(query: str, default_location: Optional[str] = None,
+              default_blood_group: Optional[str] = None) -> Dict[str, Any]:
     """
     Execute full 5-step O-Negative reasoning state machine.
     
@@ -359,6 +412,10 @@ def run_agent(query: str) -> Dict[str, Any]:
     """
     state: AgentState = {
         "query": query,
+        "default_location": default_location,
+        "default_blood_group": default_blood_group,
+        "sources": [],
+        "engine": "rules",
         "parsed_request": {},
         "eligible_donors": [],
         "eligible_banks": [],
@@ -380,7 +437,9 @@ def run_agent(query: str) -> Dict[str, Any]:
         "confidence": state["confidence_score"],
         "parsed_request": state["parsed_request"],
         "eligible_donors": state["eligible_donors"],
-        "eligible_banks": state["eligible_banks"]
+        "eligible_banks": state["eligible_banks"],
+        "sources": state.get("sources", []),
+        "engine": state.get("engine", "rules"),
     }
 
 

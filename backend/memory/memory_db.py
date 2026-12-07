@@ -10,13 +10,25 @@ Handles:
 5. Ranking candidates by reliability score
 """
 
+import functools
 import json
 import sqlite3
+import threading
 import uuid
 from datetime import datetime
 from typing import Optional, List, Dict, Any
 
 from backend.config import DATABASE_URL, USE_SQLITE, MEMORY_DB_PATH
+
+
+def _locked(method):
+    """Serialise access to the shared connection. API handlers run in a thread pool,
+    and neither sqlite3 nor psycopg2 connections are safe for concurrent use."""
+    @functools.wraps(method)
+    def wrapper(self, *args, **kwargs):
+        with self._lock:
+            return method(self, *args, **kwargs)
+    return wrapper
 
 
 class MemoryDB:
@@ -28,6 +40,7 @@ class MemoryDB:
         self.sqlite_path = sqlite_path or MEMORY_DB_PATH
         self.backend = "sqlite"
         self.conn = None
+        self._lock = threading.RLock()
         
         # Attempt PostgreSQL connection if URL provided and not forced to SQLite
         if self.database_url and not USE_SQLITE:
@@ -129,6 +142,7 @@ class MemoryDB:
     # People Management
     # ========================================================================
 
+    @_locked
     def add_person(self, name: str, role: str, blood_group: str = None, 
                    phone_hash: str = None, location: str = None, person_id: str = None) -> str:
         """Add a person (donor, requester, or patient)."""
@@ -159,6 +173,7 @@ class MemoryDB:
             print(f"✗ Failed to add person: {e}")
             raise
 
+    @_locked
     def get_person(self, person_id: str) -> Optional[Dict]:
         """Get person by ID."""
         try:
@@ -183,6 +198,7 @@ class MemoryDB:
     # Donor History & Reliability
     # ========================================================================
 
+    @_locked
     def record_response(self, person_id: str, responded: bool, response_time_minutes: int = 15):
         """Record whether a donor responded to a request and how fast."""
         try:
@@ -223,6 +239,7 @@ class MemoryDB:
                 self.conn.rollback()
             print(f"✗ Failed to record response: {e}")
 
+    @_locked
     def get_donor_history(self, person_id: str) -> Optional[Dict]:
         """Get donor's historical record."""
         try:
@@ -243,6 +260,7 @@ class MemoryDB:
             print(f"✗ Failed to get donor history: {e}")
             return None
 
+    @_locked
     def get_donor_reliability(self, person_id: str) -> Dict[str, Any]:
         """Calculate a donor's reliability rate (0.0 - 1.0) and metrics."""
         history = self.get_donor_history(person_id)
@@ -267,6 +285,7 @@ class MemoryDB:
             "avg_response_time_minutes": history.get("avg_response_time_minutes", 30)
         }
 
+    @_locked
     def rank_donors(self, donors: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
         """
         Rank candidate donors using persistent memory:
@@ -292,6 +311,7 @@ class MemoryDB:
     # Bank Reliability
     # ========================================================================
 
+    @_locked
     def record_bank_contact(self, bank_id: str, bank_name: str, location: str, successful: bool):
         """Record success/failure of contacting a blood bank."""
         try:
@@ -329,6 +349,7 @@ class MemoryDB:
     # Request & Outcome Logging
     # ========================================================================
 
+    @_locked
     def log_request(self, blood_group: str, location: str, raw_query: str, 
                     reasoning_trail: List[Dict] = None, requester_id: str = None) -> str:
         """Log a blood request and its reasoning trail."""
@@ -355,6 +376,7 @@ class MemoryDB:
             print(f"✗ Failed to log request: {e}")
             return request_id
 
+    @_locked
     def update_request_outcome(self, request_id: str, outcome: str):
         """Update request outcome ('fulfilled', 'partial', 'unfulfilled')."""
         try:
@@ -378,8 +400,13 @@ class MemoryDB:
     # Default Memory Seeder (for Demonstrating Load-Bearing Memory)
     # ========================================================================
 
+    @_locked
     def seed_default_memory(self):
-        """Seed memory history for standard demo donors."""
+        """Seed memory history for standard demo donors (idempotent)."""
+        existing_history = self.get_donor_history("donor_sonipat_001")
+        if existing_history and existing_history.get("response_count", 0) > 0:
+            return  # Already seeded, avoid duplicate increments
+
         # Donor Sonipat 001: 9 out of 10 success (90% reliability)
         self.add_person(name="Alice Sharma", role="donor", blood_group="O-", location="Sonipat", person_id="donor_sonipat_001")
         for _ in range(9):

@@ -10,6 +10,8 @@ Serves the Next.js coordination dashboard by wrapping:
 """
 
 import os
+from contextlib import asynccontextmanager
+
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
@@ -23,13 +25,33 @@ from backend.api.routes_banks import router as banks_router
 from backend.api.routes_notifications import router as notifications_router
 
 # ============================================================================
+# Lifespan
+# ============================================================================
+
+@asynccontextmanager
+async def lifespan(_app: FastAPI):
+    """Ensure data directory and seed data exist at startup."""
+    from backend.data_layer.seed_data import seed_donor_availability
+    from backend.config import DONOR_DB_PATH, DATA_DIR
+
+    DATA_DIR.mkdir(exist_ok=True)
+
+    # Seed donor DB if it doesn't exist
+    if not os.path.exists(DONOR_DB_PATH):
+        seed_donor_availability()
+
+    yield
+
+
+# ============================================================================
 # FastAPI Application
 # ============================================================================
 
 app = FastAPI(
     title="O-Negative API",
     version="1.0.0",
-    description="AI-driven Blood Coordination System for India"
+    description="AI-driven Blood Coordination System for India",
+    lifespan=lifespan,
 )
 
 # Enable CORS for Next.js frontend
@@ -47,23 +69,6 @@ app.include_router(query_router)
 app.include_router(donors_router)
 app.include_router(banks_router)
 app.include_router(notifications_router)
-
-
-# ============================================================================
-# Startup
-# ============================================================================
-
-@app.on_event("startup")
-async def on_startup():
-    """Ensure data directory and seed data exist at startup."""
-    from backend.data_layer.seed_data import seed_donor_availability
-    from backend.config import DONOR_DB_PATH, DATA_DIR
-    
-    DATA_DIR.mkdir(exist_ok=True)
-    
-    # Seed donor DB if it doesn't exist
-    if not os.path.exists(DONOR_DB_PATH):
-        seed_donor_availability()
 
 
 if __name__ == "__main__":

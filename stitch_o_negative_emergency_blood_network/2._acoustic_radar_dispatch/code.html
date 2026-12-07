@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" name="viewport"/><meta content="mobile_tab" name="shell-type"/><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:ital,wght@0,300..900;1,300..900&amp;family=JetBrains+Mono:ital,wght@0,100..800;1,100..800&amp;family=Syne:wght@400..800&amp;display=swap" rel="stylesheet"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>@layer base{html,body{width:100vw;margin:0;padding:0;background-color:#111319;color:#e1e2ea;}body{overscroll-behavior:none;min-height:100vh;}main{min-height:100vh;}.pb-safe{padding-bottom:calc(env(safe-area-inset-bottom, 0px) + 1.25rem);}.pt-safe{padding-top:env(safe-area-inset-top, 0px);}}::-webkit-scrollbar{display:none;}@keyframes pulse-intense{0%,100%{opacity:1;transform:scale(1);}50%{opacity:0.35;transform:scale(0.85);}}@keyframes glow-breathe{0%,100%{box-shadow:0 0 16px rgba(39,217,247,0.25), inset 0 1px 0 rgba(255,255,255,0.15);}50%{box-shadow:0 0 28px rgba(39,217,247,0.45), inset 0 1px 0 rgba(255,255,255,0.3);}}.pulse-glow{animation:pulse-intense 2s cubic-bezier(0.4,0,0.6,1) infinite;}.pill-aura{animation:glow-breathe 4s ease-in-out infinite;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config = { darkMode: "class", theme: { extend: { colors: { "on-secondary-fixed": "#002114", "outline-variant": "#5d3f3f", "tertiary-fixed": "#a6eeff", "primary-container": "#ff5261", "tertiary-fixed-dim": "#27d9f7", "secondary-container": "#08f1a9", "secondary-fixed": "#46ffb8", "on-surface-variant": "#e6bcbc", "error": "#ffb4ab", "tertiary-container": "#009fb6", "inverse-on-surface": "#2e3036", "on-secondary": "#003824", "surface-dim": "#111319", "surface-variant": "#32353b", "surface-bright": "#37393f", "background": "#111319", "on-tertiary": "#00363f", "surface-container-highest": "#32353b", "on-background": "#e1e2ea", "secondary": "#beffdc", "inverse-primary": "#bf002f", "on-surface": "#e1e2ea", "inverse-surface": "#e1e2ea", "primary-fixed-dim": "#ffb3b3", "on-error-container": "#ffdad6", "on-error": "#690005", "surface-container-lowest": "#0c0e13", "on-secondary-fixed-variant": "#005236", "on-tertiary-fixed": "#001f25", "tertiary": "#27d9f7", "error-container": "#93000a", "on-secondary-container": "#006947", "outline": "#ad8887", "on-primary-fixed-variant": "#920022", "surface-tint": "#ffb3b3", "surface": "#111319", "on-primary": "#680015", "secondary-fixed-dim": "#00e29e", "surface-container-high": "#282a30", "on-primary-container": "#5b0011", "on-tertiary-fixed-variant": "#004e5b", "primary": "#ffb3b3", "primary-fixed": "#ffdad9", "on-tertiary-container": "#002f37", "surface-container-low": "#191c21", "surface-container": "#1d2025", "on-primary-fixed": "#400009" }, borderRadius: { "DEFAULT": "1rem", "lg": "2rem", "xl": "3rem", "full": "9999px" }, spacing: { "gutter-mobile": "0.75rem", "gutter": "1.25rem", "space-lg": "1.75rem", "space-md": "1rem", "space-xs": "0.25rem", "space-sm": "0.5rem", "margin-mobile": "1rem", "space-xl": "3rem", "margin": "2rem" }, fontFamily: { "label-caps": ["JetBrains Mono"], "display-lg-mobile": ["Syne"], "headline-sm": ["Syne"], "headline-md": ["Syne"], "display-lg": ["Syne"], "body-md": ["Hanken Grotesk"], "headline-lg": ["Syne"], "label-micro": ["JetBrains Mono"], "mono-metric-xl": ["JetBrains Mono"], "display-xl-mobile": ["Syne"], "body-lg": ["Hanken Grotesk"], "body-sm": ["Hanken Grotesk"], "display-xl": ["Syne"], "mono-metric-lg": ["JetBrains Mono"] }, fontSize: { "label-caps": ["11px", { "lineHeight": "14px", "letterSpacing": "0.12em", "fontWeight": "600" }], "display-lg-mobile": ["32px", { "lineHeight": "36px", "letterSpacing": "-0.02em", "fontWeight": "700" }], "headline-sm": ["18px", { "lineHeight": "24px", "letterSpacing": "0em", "fontWeight": "600" }], "headline-md": ["24px", { "lineHeight": "30px", "letterSpacing": "-0.01em", "fontWeight": "600" }], "display-lg": ["52px", { "lineHeight": "56px", "letterSpacing": "-0.03em", "fontWeight": "700" }], "body-md": ["14px", { "lineHeight": "22px", "letterSpacing": "0em", "fontWeight": "400" }], "headline-lg": ["32px", { "lineHeight": "38px", "letterSpacing": "-0.02em", "fontWeight": "700" }], "label-micro": ["9px", { "lineHeight": "12px", "letterSpacing": "0.18em", "fontWeight": "500" }], "mono-metric-xl": ["48px", { "lineHeight": "48px", "letterSpacing": "-0.05em", "fontWeight": "700" }], "display-xl-mobile": ["40px", { "lineHeight": "44px", "letterSpacing": "-0.03em", "fontWeight": "800" }], "body-lg": ["16px", { "lineHeight": "26px", "letterSpacing": "-0.01em", "fontWeight": "400" }], "body-sm": ["12px", { "lineHeight": "18px", "letterSpacing": "0.01em", "fontWeight": "400" }], "display-xl": ["72px", { "lineHeight": "76px", "letterSpacing": "-0.04em", "fontWeight": "800" }], "mono-metric-lg": ["28px", { "lineHeight": "32px", "letterSpacing": "-0.03em", "fontWeight": "600" }] } } } }</script><style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head><body class="bg-surface font-body-md text-on-surface antialiased flex flex-col selection:bg-tertiary selection:text-on-tertiary-container"><header class="fixed top-0 w-full z-50 pt-safe"><div class="h-20 px-margin-mobile flex items-center justify-between"><div class="flex items-center gap-space-sm bg-surface-container-lowest/80 backdrop-blur-xl rounded-full px-space-md py-space-xs pill-aura shadow-[0_4px_24px_rgba(0,0,0,0.6)]"><div class="flex items-center gap-space-xs"><span class="w-2 h-2 rounded-full bg-primary-container pulse-glow shadow-[0_0_8px_#ff5261]"></span><span class="font-label-caps text-label-caps text-on-surface tracking-widest">O−NEG</span></div><div class="w-px h-3 bg-surface-variant/40 mx-space-xs"></div><div class="flex items-center gap-space-xs"><span class="font-label-micro text-label-micro text-tertiary uppercase">LOC:SYS</span><span class="font-label-caps text-label-caps text-on-surface-variant tracking-wider">Radar</span></div></div><div class="flex items-center gap-space-sm"><div class="bg-surface-container-lowest/80 backdrop-blur-xl rounded-full px-space-sm py-space-xs flex items-center gap-space-xs"><span class="w-1.5 h-1.5 rounded-full bg-secondary shadow-[0_0_6px_#beffdc]"></span><span class="font-label-micro text-label-micro text-secondary font-semibold uppercase tracking-wider">CRIT-READY</span></div><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center shadow-[0_0_12px_rgba(255,179,179,0.3)]"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div></div></div></header><main class="flex-1 flex flex-col relative w-full pt-20 pb-28 bg-surface px-margin-mobile"><div class="flex flex-col w-full gap-space-md select-none">
+<!-- Top Orbital Radar Title & Live Counter Tag -->
+<div class="flex flex-col gap-space-xs">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-space-xs">
+<span class="w-1.5 h-1.5 rounded-full bg-tertiary animate-ping"></span>
+<span class="font-label-caps text-label-caps text-tertiary uppercase tracking-widest">TACTICAL RADAR v4.2</span>
+</div>
+<div class="bg-surface-container-low px-space-sm py-0.5 rounded-full flex items-center gap-1">
+<span class="font-label-micro text-label-micro text-secondary font-medium tracking-wider">SYNC: DGHS GRID</span>
+<span class="material-symbols-outlined text-[12px] text-secondary">verified_user</span>
+</div>
+</div>
+<div class="flex items-baseline justify-between">
+<h2 class="font-display-lg-mobile text-display-lg-mobile text-on-surface tracking-tight">ORBITAL RADAR</h2>
+<div class="text-right">
+<span class="font-mono-metric-lg text-mono-metric-lg text-primary-container leading-none">03</span>
+<span class="font-label-micro text-label-micro text-on-surface-variant block uppercase">RESERVES &lt; 4.2 KM</span>
+</div>
+</div>
+</div>
+<!-- Radar Graphic Canvas Hero -->
+<div class="relative w-full aspect-square max-w-[340px] mx-auto rounded-full bg-surface-container-lowest flex items-center justify-center overflow-hidden shadow-2xl p-space-xs">
+<!-- Concentric Grid SVG with Sweep Ray -->
+<svg class="absolute inset-0 w-full h-full pointer-events-none" viewbox="0 0 320 320">
+<defs>
+<radialgradient cx="50%" cy="50%" id="radarSweepGradient" r="50%">
+<stop offset="0%" stop-color="rgba(39, 217, 247, 0.28)"></stop>
+<stop offset="60%" stop-color="rgba(39, 217, 247, 0.08)"></stop>
+<stop offset="100%" stop-color="rgba(39, 217, 247, 0)"></stop>
+</radialgradient>
+<lineargradient id="sweepSector" x1="0%" x2="100%" y1="0%" y2="100%">
+<stop offset="0%" stop-color="rgba(39,217,247,0.4)"></stop>
+<stop offset="100%" stop-color="rgba(39,217,247,0.0)"></stop>
+</lineargradient>
+</defs>
+<!-- Range Rings -->
+<circle class="text-surface-variant/40" cx="160" cy="160" fill="none" r="145" stroke="currentColor" stroke-dasharray="3 3" stroke-width="1"></circle>
+<circle class="text-surface-variant/50" cx="160" cy="160" fill="none" r="110" stroke="currentColor" stroke-width="1"></circle>
+<circle class="text-surface-variant/60" cx="160" cy="160" fill="none" r="75" stroke="currentColor" stroke-dasharray="2 2" stroke-width="1"></circle>
+<circle class="text-surface-variant/80" cx="160" cy="160" fill="none" r="40" stroke="currentColor" stroke-width="1"></circle>
+<!-- Crosshairs -->
+<line class="text-surface-variant/30" stroke="currentColor" stroke-width="1" x1="160" x2="160" y1="15" y2="305"></line>
+<line class="text-surface-variant/30" stroke="currentColor" stroke-width="1" x1="15" x2="305" y1="160" y2="160"></line>
+<!-- Rotating Sweep Hand with Sector Cone -->
+<g class="origin-center animate-[spin_4s_linear_infinite]">
+<path d="M 160 160 L 160 15 A 145 145 0 0 1 262 57 Z" fill="url(#sweepSector)" opacity="0.35"></path>
+<line filter="drop-shadow(0 0 6px #27d9f7)" stroke="#27d9f7" stroke-linecap="round" stroke-width="1.5" x1="160" x2="160" y1="160" y2="15"></line>
+</g>
+</svg>
+<!-- Center Hub Beacon (Trauma Dispatch Base) -->
+<div class="relative z-10 w-12 h-12 rounded-full bg-surface-container flex items-center justify-center shadow-lg">
+<div class="absolute inset-0 rounded-full bg-primary-container/20 animate-ping"></div>
+<div class="w-7 h-7 rounded-full bg-primary-container text-on-primary-container flex items-center justify-center shadow-[0_0_14px_#ff5261]">
+<span class="material-symbols-outlined text-[16px] font-bold">local_hospital</span>
+</div>
+</div>
+<!-- Node 1: Apollo Blood Bank (0.4 km, Neon Emerald) -->
+<button class="absolute top-[28%] left-[62%] -translate-x-1/2 -translate-y-1/2 z-20 flex flex-col items-center group cursor-pointer transition-transform active:scale-95" id="radar-blip-0" onclick="selectNode(0)" type="button">
+<div class="relative flex items-center justify-center">
+<span class="absolute w-8 h-8 rounded-full bg-secondary/25 animate-ping"></span>
+<span class="w-6 h-6 rounded-full bg-surface-container-lowest flex items-center justify-center shadow-[0_0_12px_#beffdc]">
+<span class="w-3.5 h-3.5 rounded-full bg-secondary flex items-center justify-center text-on-secondary">
+<span class="material-symbols-outlined text-[10px]">bloodtype</span>
+</span>
+</span>
+</div>
+<span class="mt-1 font-label-micro text-label-micro text-secondary bg-surface-container-lowest/90 px-1.5 py-0.5 rounded-full tracking-wider shadow">APOLLO · 0.4k</span>
+</button>
+<!-- Node 2: Donor #TN-882 (1.9 km, Cyan Glow) -->
+<button class="absolute top-[68%] left-[26%] -translate-x-1/2 -translate-y-1/2 z-20 flex flex-col items-center group cursor-pointer transition-transform active:scale-95" id="radar-blip-1" onclick="selectNode(1)" type="button">
+<div class="relative flex items-center justify-center">
+<span class="absolute w-7 h-7 rounded-full bg-tertiary/20 animate-pulse"></span>
+<span class="w-5 h-5 rounded-full bg-surface-container-lowest flex items-center justify-center shadow-[0_0_12px_#27d9f7]">
+<span class="w-3 h-3 rounded-full bg-tertiary flex items-center justify-center text-on-tertiary">
+<span class="material-symbols-outlined text-[9px]">person</span>
+</span>
+</span>
+</div>
+<span class="mt-1 font-label-micro text-label-micro text-tertiary bg-surface-container-lowest/90 px-1.5 py-0.5 rounded-full tracking-wider shadow">TN-882 · 1.9k</span>
+</button>
+<!-- Node 3: Rotary TTK Bank (2.6 km, Coral Amber) -->
+<button class="absolute top-[78%] right-[22%] -translate-x-1/2 -translate-y-1/2 z-20 flex flex-col items-center group cursor-pointer transition-transform active:scale-95" id="radar-blip-2" onclick="selectNode(2)" type="button">
+<div class="relative flex items-center justify-center">
+<span class="w-5 h-5 rounded-full bg-surface-container-lowest flex items-center justify-center shadow-[0_0_10px_#ffdad9]">
+<span class="w-3 h-3 rounded-full bg-primary-fixed flex items-center justify-center text-on-primary-fixed">
+<span class="material-symbols-outlined text-[9px]">domain</span>
+</span>
+</span>
+</div>
+<span class="mt-1 font-label-micro text-label-micro text-primary-fixed bg-surface-container-lowest/90 px-1.5 py-0.5 rounded-full tracking-wider shadow">ROTARY · 2.6k</span>
+</button>
+<!-- Range Indicator Scale -->
+<div class="absolute bottom-2 left-1/2 -translate-x-1/2 font-label-micro text-label-micro text-outline-variant uppercase tracking-widest pointer-events-none">
+      SWEEP RANGE: 5.0 KM
+    </div>
+</div>
+<!-- Interactive Puck/Card Swiper Header -->
+<div class="flex items-center justify-between pt-space-xs">
+<div class="flex items-center gap-space-xs">
+<span class="font-headline-sm text-headline-sm text-on-surface">Target Reserves</span>
+<span class="bg-surface-container-high font-label-micro text-label-micro text-tertiary px-space-xs py-0.5 rounded-full">PRIORITY RANKED</span>
+</div>
+<div class="flex items-center gap-1 text-on-surface-variant font-label-micro text-label-micro">
+<span id="active-card-idx">1</span><span>/</span><span>3</span>
+</div>
+</div>
+<!-- Tactical Target Cards Carousel -->
+<div class="flex gap-space-sm overflow-x-auto snap-x snap-mandatory py-1 scroll-smooth" id="cards-container">
+<!-- Target Card 1: Apollo Blood Bank -->
+<div class="min-w-[84vw] max-w-[88vw] snap-center bg-surface-container-low rounded-lg p-space-md flex flex-col gap-space-sm relative overflow-hidden transition-all duration-300 shadow-md" id="target-card-0">
+<div class="flex items-start justify-between">
+<div class="flex items-center gap-space-sm">
+<div class="w-10 h-10 rounded-full bg-secondary/15 flex items-center justify-center text-secondary">
+<span class="material-symbols-outlined text-[20px]">vaccines</span>
+</div>
+<div class="flex flex-col">
+<div class="flex items-center gap-space-xs">
+<span class="font-headline-sm text-headline-sm text-on-surface">Apollo Central Hub</span>
+<span class="w-2 h-2 rounded-full bg-secondary animate-pulse"></span>
+</div>
+<span class="font-label-micro text-label-micro text-secondary font-medium tracking-wide">CRYO-STABLE · 2 UNITS O−NEG</span>
+</div>
+</div>
+<div class="text-right">
+<span class="font-mono-metric-lg text-mono-metric-lg text-secondary leading-none">0.4</span>
+<span class="font-label-micro text-label-micro text-on-surface-variant block uppercase">KM DIST</span>
+</div>
+</div>
+<div class="grid grid-cols-3 gap-space-xs bg-surface-container-lowest/70 p-space-xs rounded-DEFAULT">
+<div class="flex flex-col items-center justify-center p-1">
+<span class="font-label-micro text-label-micro text-on-surface-variant uppercase">EST. ARRIVAL</span>
+<span class="font-label-caps text-label-caps text-on-surface font-bold">4.2 MIN</span>
+</div>
+<div class="flex flex-col items-center justify-center p-1">
+<span class="font-label-micro text-label-micro text-on-surface-variant uppercase">RELIABILITY</span>
+<span class="font-label-caps text-label-caps text-secondary font-bold">99.4%</span>
+</div>
+<div class="flex flex-col items-center justify-center p-1">
+<span class="font-label-micro text-label-micro text-on-surface-variant uppercase">COLD-CHAIN</span>
+<span class="font-label-caps text-label-caps text-tertiary font-bold">3.8°C</span>
+</div>
+</div>
+<div class="flex items-center justify-between pt-space-xs">
+<div class="flex items-center gap-space-xs">
+<span class="material-symbols-outlined text-[14px] text-tertiary">near_me</span>
+<span class="font-label-micro text-label-micro text-on-surface-variant">CORRIDOR: ANNA SALAI FAST-TRACK</span>
+</div>
+<span class="font-label-micro text-label-micro text-secondary uppercase tracking-wider font-semibold">TIER 1 PRIMARY</span>
+</div>
+</div>
+<!-- Target Card 2: Donor #TN-882 -->
+<div class="min-w-[84vw] max-w-[88vw] snap-center bg-surface-container-low/70 rounded-lg p-space-md flex flex-col gap-space-sm relative overflow-hidden transition-all duration-300" id="target-card-1">
+<div class="flex items-start justify-between">
+<div class="flex items-center gap-space-sm">
+<div class="w-10 h-10 rounded-full bg-tertiary/15 flex items-center justify-center text-tertiary">
+<span class="material-symbols-outlined text-[20px]">person_check</span>
+</div>
+<div class="flex flex-col">
+<div class="flex items-center gap-space-xs">
+<span class="font-headline-sm text-headline-sm text-on-surface">Donor #TN-882</span>
+<span class="w-2 h-2 rounded-full bg-tertiary"></span>
+</div>
+<span class="font-label-micro text-label-micro text-tertiary font-medium tracking-wide">GOLD DONOR · 92D COOLDOWN OK</span>
+</div>
+</div>
+<div class="text-right">
+<span class="font-mono-metric-lg text-mono-metric-lg text-tertiary leading-none">1.9</span>
+<span class="font-label-micro text-label-micro text-on-surface-variant block uppercase">KM DIST</span>
+</div>
+</div>
+<div class="grid grid-cols-3 gap-space-xs bg-surface-container-lowest/70 p-space-xs rounded-DEFAULT">
+<div class="flex flex-col items-center justify-center p-1">
+<span class="font-label-micro text-label-micro text-on-surface-variant uppercase">EST. ARRIVAL</span>
+<span class="font-label-caps text-label-caps text-on-surface font-bold">11.0 MIN</span>
+</div>
+<div class="flex flex-col items-center justify-center p-1">
+<span class="font-label-micro text-label-micro text-on-surface-variant uppercase">CONFIRMED</span>
+<span class="font-label-caps text-label-caps text-secondary font-bold">READY NOW</span>
+</div>
+<div class="flex flex-col items-center justify-center p-1">
+<span class="font-label-micro text-label-micro text-on-surface-variant uppercase">DONATIONS</span>
+<span class="font-label-caps text-label-caps text-tertiary font-bold">14 LIFE</span>
+</div>
+</div>
+<div class="flex items-center justify-between pt-space-xs">
+<div class="flex items-center gap-space-xs">
+<span class="material-symbols-outlined text-[14px] text-tertiary">directions_run</span>
+<span class="font-label-micro text-label-micro text-on-surface-variant">STATUS: IN-BOUND TO METRO STN</span>
+</div>
+<span class="font-label-micro text-label-micro text-tertiary uppercase tracking-wider font-semibold">DIRECT DONOR</span>
+</div>
+</div>
+<!-- Target Card 3: Rotary TTK Blood Bank -->
+<div class="min-w-[84vw] max-w-[88vw] snap-center bg-surface-container-low/70 rounded-lg p-space-md flex flex-col gap-space-sm relative overflow-hidden transition-all duration-300" id="target-card-2">
+<div class="flex items-start justify-between">
+<div class="flex items-center gap-space-sm">
+<div class="w-10 h-10 rounded-full bg-primary-fixed-dim/20 flex items-center justify-center text-primary-fixed">
+<span class="material-symbols-outlined text-[20px]">corporate_fare</span>
+</div>
+<div class="flex flex-col">
+<div class="flex items-center gap-space-xs">
+<span class="font-headline-sm text-headline-sm text-on-surface">Rotary TTK Reserve</span>
+<span class="w-2 h-2 rounded-full bg-primary-fixed"></span>
+</div>
+<span class="font-label-micro text-label-micro text-primary-fixed font-medium tracking-wide">3 UNITS CERTIFIED · DGHS VTD</span>
+</div>
+</div>
+<div class="text-right">
+<span class="font-mono-metric-lg text-mono-metric-lg text-primary-fixed leading-none">2.6</span>
+<span class="font-label-micro text-label-micro text-on-surface-variant block uppercase">KM DIST</span>
+</div>
+</div>
+<div class="grid grid-cols-3 gap-space-xs bg-surface-container-lowest/70 p-space-xs rounded-DEFAULT">
+<div class="flex flex-col items-center justify-center p-1">
+<span class="font-label-micro text-label-micro text-on-surface-variant uppercase">EST. ARRIVAL</span>
+<span class="font-label-caps text-label-caps text-on-surface font-bold">14.8 MIN</span>
+</div>
+<div class="flex flex-col items-center justify-center p-1">
+<span class="font-label-micro text-label-micro text-on-surface-variant uppercase">DISPATCH MODE</span>
+<span class="font-label-caps text-label-caps text-tertiary font-bold">MED-EVAC</span>
+</div>
+<div class="flex flex-col items-center justify-center p-1">
+<span class="font-label-micro text-label-micro text-on-surface-variant uppercase">SCREENING</span>
+<span class="font-label-caps text-label-caps text-secondary font-bold">CLEARED</span>
+</div>
+</div>
+<div class="flex items-center justify-between pt-space-xs">
+<div class="flex items-center gap-space-xs">
+<span class="material-symbols-outlined text-[14px] text-tertiary">hub</span>
+<span class="font-label-micro text-label-micro text-on-surface-variant">CORRIDOR: POONAMALLEE FLYOVER</span>
+</div>
+<span class="font-label-micro text-label-micro text-primary-fixed uppercase tracking-wider font-semibold">BACKUP HUB</span>
+</div>
+</div>
+</div>
+<!-- Intentional Weighted Tactical Slide Track -->
+<div class="flex flex-col gap-space-xs pt-space-xs">
+<div class="relative w-full h-16 bg-surface-container-lowest rounded-full p-1.5 flex items-center select-none overflow-hidden shadow-inner">
+<!-- Glow Track Pulse Layer -->
+<div class="absolute left-0 top-0 bottom-0 bg-gradient-to-r from-primary-container/20 to-primary-container/60 rounded-full w-14 transition-all duration-75" id="slide-fill"></div>
+<!-- Instructional Track Label -->
+<div class="absolute inset-0 flex items-center justify-center pointer-events-none pr-space-md">
+<span class="font-label-caps text-label-caps text-primary tracking-widest uppercase transition-opacity flex items-center gap-1" id="slider-prompt">
+          SLIDE TO DISPATCH <span class="material-symbols-outlined text-[14px] animate-pulse">double_arrow</span>
+</span>
+</div>
+<!-- Weighted Thumb Puck -->
+<div class="relative z-10 w-13 h-13 rounded-full bg-primary-container text-on-primary-container flex items-center justify-center cursor-grab active:cursor-grabbing shadow-[0_0_24px_#ff5261] transition-transform" id="drag-puck">
+<span class="material-symbols-outlined text-[24px] pointer-events-none font-bold">emergency_share</span>
+</div>
+</div>
+<!-- Live Watermark & Protocol Notice -->
+<div class="flex items-center justify-between px-space-xs">
+<span class="font-label-micro text-label-micro text-outline-variant uppercase">E-RAKTKOSH &amp; DGHS GRID SYNCED</span>
+<span class="font-label-micro text-label-micro text-outline uppercase">AES-256 ENCRYPTED</span>
+</div>
+</div>
+<!-- Audio Confirmation Overlay / Modal (Hidden by Default) -->
+<div class="fixed inset-0 z-50 bg-surface-container-lowest/90 backdrop-blur-xl flex flex-col items-center justify-center p-space-md transition-opacity opacity-0 pointer-events-none duration-300" id="dispatch-success-modal">
+<div class="bg-surface-container-high rounded-xl p-space-lg flex flex-col items-center text-center max-w-xs shadow-[0_0_40px_rgba(255,82,97,0.4)]">
+<div class="w-16 h-16 rounded-full bg-primary-container text-on-primary-container flex items-center justify-center mb-space-md shadow-[0_0_20px_#ff5261]">
+<span class="material-symbols-outlined text-[32px]">send</span>
+</div>
+<span class="font-label-caps text-label-caps text-secondary font-bold uppercase tracking-widest">DISPATCH VECTOR ENGAGED</span>
+<h3 class="font-headline-md text-headline-md text-on-surface mt-space-xs">3 CORRIDORS ALERTED</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-space-xs">
+        Apollo Central Hub, Donor #TN-882, and Rotary TTK routed through traffic control priority corridor.
+      </p>
+<div class="w-full bg-surface-container-lowest p-space-sm rounded-DEFAULT mt-space-md flex justify-between items-center">
+<span class="font-label-micro text-label-micro text-outline">EST. INTERCEPT</span>
+<span class="font-mono-metric-lg text-mono-metric-lg text-secondary leading-none">03:45</span>
+</div>
+<button class="mt-space-lg w-full py-space-sm bg-primary text-on-primary font-label-caps text-label-caps uppercase rounded-full shadow-lg" onclick="closeSuccessModal()" type="button">
+        CONTINUE MONITORING
+      </button>
+</div>
+</div>
+</div>
+<script>
+  (function () {
+    const puck = document.getElementById('drag-puck');
+    const fill = document.getElementById('slide-fill');
+    const promptText = document.getElementById('slider-prompt');
+    const modal = document.getElementById('dispatch-success-modal');
+    const track = puck ? puck.parentElement : null;
+    const cards = [
+      document.getElementById('target-card-0'),
+      document.getElementById('target-card-1'),
+      document.getElementById('target-card-2')
+    ];
+    const cardIdxLabel = document.getElementById('active-card-idx');
+
+    if (!puck || !track) return;
+
+    let isDragging = false;
+    let startX = 0;
+    let currentX = 0;
+    let maxDistance = 0;
+
+    function updateMetrics() {
+      const trackRect = track.getBoundingClientRect();
+      const puckRect = puck.getBoundingClientRect();
+      maxDistance = trackRect.width - puckRect.width - 12;
+    }
+
+    updateMetrics();
+    window.addEventListener('resize', updateMetrics);
+
+    function onPointerDown(e) {
+      isDragging = true;
+      startX = e.clientX || (e.touches && e.touches[0].clientX);
+      updateMetrics();
+    }
+
+    function onPointerMove(e) {
+      if (!isDragging) return;
+      const clientX = e.clientX || (e.touches && e.touches[0].clientX);
+      let delta = clientX - startX;
+      if (delta < 0) delta = 0;
+      if (delta > maxDistance) delta = maxDistance;
+
+      currentX = delta;
+      puck.style.transform = `translateX(${delta}px)`;
+      fill.style.width = `${delta + 52}px`;
+
+      const progress = delta / maxDistance;
+      promptText.style.opacity = `${1 - progress * 1.5}`;
+
+      if (progress >= 0.95) {
+        completeDispatch();
+      }
+    }
+
+    function onPointerUp() {
+      if (!isDragging) return;
+      isDragging = false;
+      if (currentX < maxDistance * 0.9) {
+        // Reset snap-back
+        puck.style.transition = 'transform 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275)';
+        fill.style.transition = 'width 0.25s ease';
+        puck.style.transform = 'translateX(0px)';
+        fill.style.width = '56px';
+        promptText.style.opacity = '1';
+        setTimeout(() => {
+          puck.style.transition = '';
+          fill.style.transition = '';
+        }, 250);
+      }
+    }
+
+    function completeDispatch() {
+      isDragging = false;
+      puck.style.transform = `translateX(${maxDistance}px)`;
+      fill.style.width = '100%';
+      modal.classList.remove('opacity-0', 'pointer-events-none');
+      modal.classList.add('opacity-100', 'pointer-events-auto');
+    }
+
+    puck.addEventListener('mousedown', onPointerDown);
+    window.addEventListener('mousemove', onPointerMove);
+    window.addEventListener('mouseup', onPointerUp);
+
+    puck.addEventListener('touchstart', onPointerDown, { passive: true });
+    window.addEventListener('touchmove', onPointerMove, { passive: true });
+    window.addEventListener('touchend', onPointerUp);
+
+    // Global Node Selection & Swiper Syncer
+    window.selectNode = function(index) {
+      cards.forEach((card, i) => {
+        if (!card) return;
+        if (i === index) {
+          card.classList.remove('bg-surface-container-low/70');
+          card.classList.add('bg-surface-container-low', 'shadow-md');
+          card.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+        } else {
+          card.classList.remove('bg-surface-container-low', 'shadow-md');
+          card.classList.add('bg-surface-container-low/70');
+        }
+      });
+      if (cardIdxLabel) cardIdxLabel.textContent = index + 1;
+    };
+
+    window.closeSuccessModal = function() {
+      modal.classList.add('opacity-0', 'pointer-events-none');
+      modal.classList.remove('opacity-100', 'pointer-events-auto');
+      puck.style.transform = 'translateX(0px)';
+      fill.style.width = '56px';
+      promptText.style.opacity = '1';
+    };
+
+    // Scroll listener for carousel cards
+    const container = document.getElementById('cards-container');
+    if (container) {
+      container.addEventListener('scroll', () => {
+        const scrollLeft = container.scrollLeft;
+        const cardWidth = container.offsetWidth * 0.84;
+        const activeIdx = Math.min(2, Math.max(0, Math.round(scrollLeft / cardWidth)));
+        if (cardIdxLabel) cardIdxLabel.textContent = activeIdx + 1;
+      }, { passive: true });
+    }
+  })();
+</script></main><div class="fixed bottom-0 w-full z-50 pb-safe pointer-events-none"><nav class="pointer-events-auto mx-auto max-w-sm px-space-xs bg-surface-container-lowest/85 backdrop-blur-xl rounded-full shadow-[0_8px_32px_rgba(0,0,0,0.7),inset_0_1px_0_rgba(255,255,255,0.12)]" data-active-classes="text-tertiary scale-105 shadow-[0_0_20px_rgba(39,217,247,0.35)]"><div class="flex items-center justify-between h-16 px-space-sm"><a class="flex flex-col items-center justify-center min-w-[44px] min-h-[44px] px-space-sm py-space-xs rounded-full text-on-surface-variant hover:text-on-surface transition-all duration-300 group" data-path="triage" href="#"><span class="material-symbols-outlined text-[20px] transition-transform duration-200 group-active:scale-90">ecg_heart</span><span class="font-label-micro text-label-micro uppercase tracking-widest mt-0.5 opacity-80 group-hover:opacity-100">Triage</span></a><a aria-current="page" class="flex flex-col items-center justify-center min-w-[44px] min-h-[44px] px-space-sm py-space-xs rounded-full transition-all duration-300 group text-tertiary scale-105 shadow-[0_0_20px_rgba(39,217,247,0.35)]" data-path="radar" href="#"><span class="material-symbols-outlined text-[20px] transition-transform duration-200 group-active:scale-90">radar</span><span class="font-label-micro text-label-micro uppercase tracking-widest mt-0.5 opacity-80 group-hover:opacity-100">Radar</span></a><a class="flex flex-col items-center justify-center min-w-[44px] min-h-[44px] px-space-sm py-space-xs rounded-full text-on-surface-variant hover:text-on-surface transition-all duration-300 group" data-path="donor-registry" href="#"><span class="material-symbols-outlined text-[20px] transition-transform duration-200 group-active:scale-90">shield_with_heart</span><span class="font-label-micro text-label-micro uppercase tracking-widest mt-0.5 opacity-80 group-hover:opacity-100">Donor</span></a><a class="flex flex-col items-center justify-center min-w-[44px] min-h-[44px] px-space-sm py-space-xs rounded-full text-on-surface-variant hover:text-on-surface transition-all duration-300 group" data-path="telemetry-audit" href="#"><span class="material-symbols-outlined text-[20px] transition-transform duration-200 group-active:scale-90">receipt_long</span><span class="font-label-micro text-label-micro uppercase tracking-widest mt-0.5 opacity-80 group-hover:opacity-100">Audit</span></a></div></nav></div></body></html>

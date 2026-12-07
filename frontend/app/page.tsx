@@ -1,10 +1,5 @@
-/**
- * O-Negative Frontend - Main Page
- * This is the entry point for the Next.js app
- */
+import { NeedBloodScreen } from '@/components/screens/NeedBloodScreen';
 
-import ChatInterface from '../components/ChatInterface';
-
-export default function Home() {
-  return <ChatInterface />;
+export default function Page() {
+  return <NeedBloodScreen />;
 }

@@ -151,6 +151,7 @@ class RAGEngine:
                 relevance_score = 1 - distance
                 
                 retrieved_rules.append({
+                    "id": rule_id,
                     "rule_id": rule_id,
                     "text": document,
                     "source": metadata.get("source", "Unknown"),
@@ -159,6 +160,10 @@ class RAGEngine:
                 })
         
         return retrieved_rules
+
+    def query(self, query: str, k: int = 5) -> list[dict]:
+        """Alias for retrieve method."""
+        return self.retrieve(query, k=k)
     
     def retrieve_by_category(self, category: str, k: int = 10) -> list[dict]:
         """

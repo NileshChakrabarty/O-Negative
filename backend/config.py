@@ -35,6 +35,8 @@ CHROMA_DB_PATH = str(DATA_DIR / ".chroma_data")
 
 GEMINI_API_KEY = os.getenv("GEMINI_API_KEY", "")
 GEMINI_MODEL = "gemini-3.6-flash"
+# Seconds to wait for Gemini before answering with the rule-based fallback.
+GEMINI_TIMEOUT_SECONDS = float(os.getenv("GEMINI_TIMEOUT_SECONDS", "25"))
 
 # ============================================================================
 # Database Configuration (Supabase PostgreSQL + SQLite fallback)

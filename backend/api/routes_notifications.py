@@ -2,7 +2,7 @@
 
 from typing import Optional, Dict, Any, List
 from fastapi import APIRouter, HTTPException
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 from backend.config import NOTIFICATION_MODE
 from backend.notifications.notification_service import NotificationService, hash_phone
@@ -23,7 +23,7 @@ class NotificationRequest(BaseModel):
     recipient_type: str  # 'donor', 'patient', 'bank'
     recipient_id: str
     recipient_name: str
-    phone_last_4: str = "3210"
+    phone_last_4: str = Field("3210", pattern=r"^\d{4}$")
     blood_group: Optional[str] = "O-"
     location: Optional[str] = "Sonipat"
     bank_info: Optional[Dict[str, Any]] = None
@@ -36,12 +36,15 @@ class NotificationResponse(BaseModel):
 
 
 @router.post("/api/notify", response_model=NotificationResponse)
-async def send_notification(request: NotificationRequest):
+@router.post("/api/notifications/dispatch", response_model=NotificationResponse)
+def send_notification(request: NotificationRequest):
     """Dispatch blood coordination notification (sandbox or real Twilio SMS)."""
     try:
         service = _get_service()
         success = False
         
+        if request.recipient_type not in ("donor", "patient", "bank"):
+            raise HTTPException(status_code=422, detail="recipient_type must be donor, patient or bank")
         if request.recipient_type == "donor":
             success = service.notify_donor(
                 donor_id=request.recipient_id,
@@ -77,12 +80,14 @@ async def send_notification(request: NotificationRequest):
             status="sent" if success else "failed",
             audit_entry=audit_entry
         )
+    except HTTPException:
+        raise
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Notification error: {str(e)}")
 
 
 @router.get("/api/notifications/audit")
-async def get_audit_log():
+def get_audit_log():
     """Get full audit log of all notifications dispatched."""
     service = _get_service()
     return {

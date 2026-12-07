@@ -8,7 +8,7 @@ router = APIRouter()
 
 
 @router.get("/api/banks")
-async def get_banks(location: str = "Sonipat", radius_km: float = 25.0):
+def get_banks(location: str = "Sonipat", radius_km: float = 25.0):
     """Get verified nearby blood banks from data.gov.in registry."""
     try:
         data = list_nearby_banks(location, radius_km)

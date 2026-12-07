@@ -82,14 +82,16 @@ class NotificationService:
     def send_sms(self, phone_hash: str, phone_last_4: str, message: str, 
                  notification_type: str = None, context: Dict = None) -> bool:
         """Send SMS notification."""
+        rec_type = (context.get("recipient_type") if context else None) or notification_type or "sms"
         audit_entry = {
             "timestamp": datetime.now().isoformat(),
             "channel": "sms",
             "phone_hash": phone_hash,
             "phone_display": f"***-***-{phone_last_4}",
             "type": notification_type,
+            "recipient_type": rec_type,
             "mode": self.mode.value,
-            "message_preview": message[:50] + "..." if len(message) > 50 else message,
+            "message_preview": _preview(message),
             "status": "pending"
         }
         
@@ -120,14 +122,16 @@ class NotificationService:
     def send_whatsapp(self, phone_hash: str, phone_last_4: str, message: str,
                       notification_type: str = None, context: Dict = None) -> bool:
         """Send WhatsApp notification."""
+        rec_type = (context.get("recipient_type") if context else None) or notification_type or "whatsapp"
         audit_entry = {
             "timestamp": datetime.now().isoformat(),
             "channel": "whatsapp",
             "phone_hash": phone_hash,
             "phone_display": f"***-***-{phone_last_4}",
             "type": notification_type,
+            "recipient_type": rec_type,
             "mode": self.mode.value,
-            "message_preview": message[:50] + "..." if len(message) > 50 else message,
+            "message_preview": _preview(message),
             "status": "pending"
         }
         
@@ -168,7 +172,7 @@ Can you donate?"""
         return self.send_sms(
             phone_hash, phone_last_4, message,
             notification_type="donor_request",
-            context={"donor_id": donor_id, "blood_group": blood_group, "location": location}
+            context={"donor_id": donor_id, "blood_group": blood_group, "location": location, "recipient_type": "donor"}
         )
     
     def notify_patient(self, patient_name: str, phone_hash: str, phone_last_4: str,
@@ -184,17 +188,16 @@ Can you donate?"""
         return self.send_sms(
             phone_hash, phone_last_4, message,
             notification_type="patient_update",
-            context={"blood_group": blood_group}
+            context={"blood_group": blood_group, "recipient_type": "patient"}
         )
     
     def notify_bank(self, bank_name: str, bank_contact: str, blood_group: str,
                    donor_count: int, location: str) -> bool:
         """Notify a blood bank about available donors."""
-        message = f"""Hi {bank_name}, {donor_count} {blood_group} donors available in {location}.
-Donors have been notified. Update your stock."""
+        message = f"""Urgent request from O-Negative: {blood_group} blood needed near {location}. Please call back to confirm whether units are available."""
         
         print("\n" + "=" * 80)
-        print(f"🏥 Bank Notification (SANDBOX)")
+        print(f"🏥 Bank Notification ({self.mode.value.upper()})")
         print(f"   To: {bank_name} ({bank_contact})")
         print(f"   Message: {message}")
         print("=" * 80 + "\n")
@@ -202,11 +205,14 @@ Donors have been notified. Update your stock."""
         audit_entry = {
             "timestamp": datetime.now().isoformat(),
             "channel": "email/whatsapp",
+            "phone_hash": hash_phone(bank_contact or bank_name),
+            "phone_display": bank_contact or "Direct Line",
             "bank": bank_name,
             "type": "bank_notification",
+            "recipient_type": "bank",
             "mode": self.mode.value,
-            "message_preview": message[:50] + "...",
-            "status": "sent_sandbox"
+            "message_preview": _preview(message),
+            "status": "sent_sandbox" if self.mode == NotificationMode.SANDBOX else "attempted_real"
         }
         
         self.audit_log.append(audit_entry)
@@ -239,6 +245,14 @@ Donors have been notified. Update your stock."""
             summary["by_status"][status] = summary["by_status"].get(status, 0) + 1
         
         return summary
+
+
+PREVIEW_CHARS = 200
+
+
+def _preview(message: str) -> str:
+    """Enough of the message for a coordinator to see what was sent."""
+    return message[:PREVIEW_CHARS] + "..." if len(message) > PREVIEW_CHARS else message
 
 
 def hash_phone(phone: str) -> str:
